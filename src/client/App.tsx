@@ -4,13 +4,13 @@ import { Badge } from "./components/ui/badge";
 import { Button, ButtonLink } from "./components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui/tabs";
-import { api, type Analysis, type CourseGuide, type MeResponse, type OAuthFlowStep, type ReadmeOptions } from "./api";
+import { api, type Analysis, type MeResponse, type OAuthFlowStep, type ReadmeOptions } from "./api";
 
 const defaultOptions: ReadmeOptions = {
-  style: "security-lab",
+  style: "developer-card",
   includeStats: true,
   includeLanguages: true,
-  includeOAuthNote: true
+  includeOAuthNote: false
 };
 
 const statusText: Record<OAuthFlowStep["status"], string> = {
@@ -134,61 +134,6 @@ function Pipeline({ steps }: { steps: PipelineStep[] }) {
   );
 }
 
-function SecurityMatrix({ guide }: { guide: CourseGuide | null }) {
-  const checks = guide?.securityChecks ?? [];
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardDescription>Security</CardDescription>
-        <CardTitle>安全机制</CardTitle>
-        <CardDescription>关键授权边界和可检查项。</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="table-list">
-          {checks.map((check) => (
-            <article key={check.mechanism}>
-              <h3>{check.mechanism}</h3>
-              <p>{check.implementation}</p>
-              <small>{check.verification}</small>
-            </article>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function ProviderComparison({ guide }: { guide: CourseGuide | null }) {
-  const rows = guide?.providerComparison ?? [];
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardDescription>Comparison</CardDescription>
-        <CardTitle>GitHub 与微信 OAuth2.0 对比</CardTitle>
-        <CardDescription>说明同一协议在不同平台上的差异。</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="comparison-table" role="table" aria-label="OAuth provider comparison">
-          <div className="comparison-row is-head" role="row">
-            <span role="columnheader">对比项</span>
-            <span role="columnheader">GitHub</span>
-            <span role="columnheader">微信</span>
-          </div>
-          {rows.map((row) => (
-            <div className="comparison-row" role="row" key={row.item}>
-              <span role="cell">{row.item}</span>
-              <span role="cell">{row.github}</span>
-              <span role="cell">{row.wechat}</span>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function RenderedMarkdown({ markdown }: { markdown: string }) {
   if (!markdown) {
     return <p className="empty-text">登录后将根据真实 GitHub 数据自动生成 README.md。</p>;
@@ -253,7 +198,6 @@ function ProfilePreview({
 export function App() {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [flow, setFlow] = useState<OAuthFlowStep[]>([]);
-  const [courseGuide, setCourseGuide] = useState<CourseGuide | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [options, setOptions] = useState<ReadmeOptions>(defaultOptions);
   const [markdown, setMarkdown] = useState("");
@@ -266,11 +210,10 @@ export function App() {
   const authenticated = Boolean(me?.authenticated && me.user);
 
   useEffect(() => {
-    Promise.all([api.me(), api.flow(), api.courseGuide()])
-      .then(([meResponse, flowResponse, guideResponse]) => {
+    Promise.all([api.me(), api.flow()])
+      .then(([meResponse, flowResponse]) => {
         setMe(meResponse);
         setFlow(flowResponse.steps);
-        setCourseGuide(guideResponse);
         if (!meResponse.configured) {
           setPipelineState("blocked");
         }
@@ -378,7 +321,6 @@ export function App() {
         <nav>
           <a href="#flow">流程</a>
           <a href="#workspace">生成</a>
-          <a href="#security">安全</a>
         </nav>
       </header>
 
@@ -411,32 +353,6 @@ export function App() {
                 </ButtonLink>
               )}
             </div>
-          </CardContent>
-        </Card>
-        <Card className="summary-panel" aria-label="OAuth security summary">
-          <CardHeader>
-            <CardDescription>Security Boundary</CardDescription>
-            <CardTitle>授权边界</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <dl>
-              <div>
-                <dt>授权模式</dt>
-                <dd>Authorization Code</dd>
-              </div>
-              <div>
-                <dt>密钥位置</dt>
-                <dd>Server only</dd>
-              </div>
-              <div>
-                <dt>Token 存储</dt>
-                <dd>Session only</dd>
-              </div>
-              <div>
-                <dt>CSRF 防护</dt>
-                <dd>state</dd>
-              </div>
-            </dl>
           </CardContent>
         </Card>
       </section>
@@ -517,7 +433,6 @@ export function App() {
                     setOptions((current) => ({ ...current, style: event.target.value as ReadmeOptions["style"] }))
                   }
                 >
-                  <option value="security-lab">安全实验说明</option>
                   <option value="developer-card">开发者名片</option>
                   <option value="minimal">极简摘要</option>
                 </select>
@@ -531,11 +446,6 @@ export function App() {
                 checked={options.includeLanguages}
                 label="包含语言分布"
                 onChange={(value) => setOptions((current) => ({ ...current, includeLanguages: value }))}
-              />
-              <Toggle
-                checked={options.includeOAuthNote}
-                label="包含 OAuth 说明"
-                onChange={(value) => setOptions((current) => ({ ...current, includeOAuthNote: value }))}
               />
             </div>
             <Button className="full-button" disabled={!authenticated || busy} onClick={handleAutomation} type="button">
@@ -573,10 +483,6 @@ export function App() {
         </Card>
       </section>
 
-      <section className="learning-grid" id="security">
-        <SecurityMatrix guide={courseGuide} />
-        <ProviderComparison guide={courseGuide} />
-      </section>
     </main>
   );
 }

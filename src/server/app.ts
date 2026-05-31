@@ -13,10 +13,10 @@ type CreateAppOptions = {
 };
 
 const DEFAULT_README_OPTIONS: ReadmeOptions = {
-  style: "security-lab",
+  style: "developer-card",
   includeStats: true,
   includeLanguages: true,
-  includeOAuthNote: true
+  includeOAuthNote: false
 };
 
 function initialFlowSteps(): OAuthFlowStep[] {
@@ -77,10 +77,10 @@ function requireLogin(request: Request, response: Response): boolean {
 function parseReadmeOptions(body: unknown): ReadmeOptions {
   const source = typeof body === "object" && body !== null ? (body as Partial<ReadmeOptions>) : {};
   return {
-    style: source.style === "minimal" || source.style === "developer-card" ? source.style : "security-lab",
+    style: source.style === "minimal" || source.style === "security-lab" ? source.style : "developer-card",
     includeStats: source.includeStats !== false,
     includeLanguages: source.includeLanguages !== false,
-    includeOAuthNote: source.includeOAuthNote !== false
+    includeOAuthNote: source.includeOAuthNote === true
   };
 }
 
