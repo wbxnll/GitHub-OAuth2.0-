@@ -1,4 +1,4 @@
-import type { GitHubAnalysis, GitHubProfile, OAuthFlowStep } from "./types";
+import type { GitHubAnalysis, GitHubProfile } from "./types";
 
 declare module "express-session" {
   interface SessionData {
@@ -6,6 +6,5 @@ declare module "express-session" {
     accessToken?: string;
     user?: GitHubProfile;
     analysis?: GitHubAnalysis;
-    flowSteps?: OAuthFlowStep[];
   }
 }

@@ -2,7 +2,7 @@
 
 ## 目标
 
-本项目用于网络空间安全课程大作业，演示 GitHub OAuth2.0 授权码流程，并在授权成功后读取 GitHub 公开数据、生成个人主页 `README.md`，再通过用户授权部署到 `<username>/<username>` 仓库。
+本项目用于生成 GitHub 个人主页 README，并在授权成功后读取 GitHub 公开数据，再通过用户授权部署到 `<username>/<username>` 仓库。
 
 ## 安全边界
 
@@ -22,8 +22,6 @@
 - `POST /api/generate-readme`：根据配置生成 Markdown。
 - `POST /api/deploy`：创建或更新 GitHub 个人主页仓库的 `README.md`。
 - `POST /api/automation/run`：登录后自动执行分析、生成 README、部署三个步骤，并返回分析结果、Markdown 和部署链接。
-- `GET /api/oauth-flow`：返回当前 OAuth 流程步骤状态。
-- `GET /api/course-guide`：返回安全机制验证表和 GitHub/微信 OAuth2.0 对比表，用于课程实验展示。
 
 ## 验收标准
 
@@ -34,3 +32,4 @@
 - 登录成功后可以点击一键自动流程，由服务端连续完成分析、生成和部署。
 - 部署成功后返回 GitHub 个人主页链接。
 - OAuth App 注册和 `client_secret` 获取不能由前端自动完成，必须由用户在 GitHub 后台创建并写入 `.env`。
+- README 模板和产品 API 不输出课程讲解、平台对比或安全验证矩阵内容。

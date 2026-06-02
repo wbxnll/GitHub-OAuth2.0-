@@ -36,23 +36,15 @@ export type GitHubAnalysis = {
 };
 
 export type ReadmeOptions = {
-  style: "security-lab" | "minimal" | "developer-card";
+  style: "minimal" | "developer-card";
   includeStats: boolean;
   includeLanguages: boolean;
-  includeOAuthNote: boolean;
 };
 
 export type GenerateReadmeInput = {
   profile: GitHubProfile;
   analysis: GitHubAnalysis;
   options: ReadmeOptions;
-};
-
-export type OAuthFlowStep = {
-  id: string;
-  title: string;
-  description: string;
-  status: "pending" | "active" | "done" | "error";
 };
 
 export type GitHubClient = {

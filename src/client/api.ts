@@ -24,18 +24,10 @@ export type MeResponse = {
   user: UserProfile | null;
 };
 
-export type OAuthFlowStep = {
-  id: string;
-  title: string;
-  description: string;
-  status: "pending" | "active" | "done" | "error";
-};
-
 export type ReadmeOptions = {
-  style: "security-lab" | "minimal" | "developer-card";
+  style: "minimal" | "developer-card";
   includeStats: boolean;
   includeLanguages: boolean;
-  includeOAuthNote: boolean;
 };
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -58,7 +50,6 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   me: () => requestJson<MeResponse>("/api/me"),
-  flow: () => requestJson<{ steps: OAuthFlowStep[] }>("/api/oauth-flow"),
   analyze: () => requestJson<Analysis>("/api/analyze"),
   generateReadme: (options: ReadmeOptions, analysis: Analysis | null) =>
     requestJson<{ markdown: string }>("/api/generate-readme", {

@@ -1,28 +1,23 @@
 # GitHub OAuth2.0 个人主页生成器
 
-网络空间安全课程大作业项目。项目使用 **React 19 + TypeScript + Express** 实现 GitHub OAuth2.0 授权码流程，并在授权成功后自动读取 GitHub 数据、生成个人主页 `README.md`、部署到 `<username>/<username>` GitHub 个人主页仓库。
+项目使用 **React 19 + TypeScript + Express** 实现 GitHub OAuth 登录，并在授权成功后自动读取 GitHub 数据、生成个人主页 `README.md`、部署到 `<username>/<username>` GitHub 个人主页仓库。
 
 ## 项目目标
 
-本项目不是单纯的登录 Demo，而是一个完整的 OAuth2.0 授权实验：
+本项目不是单纯的登录 Demo，而是一个完整的个人主页生成器：
 
-- 演示 Authorization Code Grant 的完整浏览器跳转与服务端换 token 流程。
 - 证明 `client_secret` 必须留在服务端，不能进入浏览器。
 - 使用 access token 读取用户资源：GitHub 用户资料、仓库、Star、语言分布。
 - 使用同一个授权 token 写入用户资源：创建或更新 GitHub 个人主页 README。
 - 使用 `state` 参数防御 CSRF。
-- 对比 GitHub OAuth2.0 与微信 OAuth2.0 的共同协议模型和平台差异。
 
 ## 功能清单
 
-- React 19 中文课程实验台页面
-- GitHub OAuth2.0 授权码登录
-- OAuth 流程可视化追踪
+- React 19 个人主页生成器工作台
+- GitHub OAuth 登录
 - 登录后自动读取 GitHub 数据并生成 README 预览
 - 一键自动执行：分析数据 -> 生成 README -> 创建/更新个人主页仓库
-- README 模板高级选项：安全实验说明、开发者名片、极简摘要
-- 安全机制验证矩阵
-- GitHub OAuth2.0 vs 微信 OAuth2.0 对比表
+- README 模板选项：开发者名片、极简摘要、数据概览、语言分布
 - Vitest + Supertest 接口契约测试
 
 ## 技术栈
@@ -128,35 +123,10 @@ GitHub -> 浏览器: callback?code=...&state=...
 | GET | `/auth/github/callback` | 校验 `state`，服务端换 token，保存 session |
 | POST | `/auth/logout` | 销毁登录 session |
 | GET | `/api/me` | 返回配置状态、登录状态、用户资料 |
-| GET | `/api/oauth-flow` | 返回 OAuth 流程步骤状态 |
-| GET | `/api/course-guide` | 返回安全验证和平台对比课程内容 |
 | GET | `/api/analyze` | 读取仓库并统计仓库数、Star、语言分布 |
 | POST | `/api/generate-readme` | 根据模板选项生成 Markdown |
 | POST | `/api/deploy` | 部署指定 Markdown 到个人主页仓库 |
 | POST | `/api/automation/run` | 自动分析、生成 README、部署到 GitHub |
-
-## 安全机制验证
-
-| 安全机制 | 本项目实现 | 验证方法 |
-|---|---|---|
-| `client_secret` 不出服务器 | 只在 Express 服务端换 token 时读取 `.env` | DevTools Network 中找不到 `client_secret` |
-| access token 不暴露给浏览器 | token 只保存到服务端 session | URL、LocalStorage、SessionStorage 中没有 access token |
-| `state` 防 CSRF | 服务端生成随机 state，callback 精确校验 | 访问 `/auth/github/callback?code=fake&state=wrong` 返回 403 |
-| 最小权限原则 | scope 固定为 `read:user public_repo` | 授权 URL 不申请私有仓库或删除权限 |
-| 授权码一次性 | code 只用于一次服务端换 token | 刷新 callback URL 会失败或提示 code 不可复用 |
-
-## GitHub OAuth2.0 vs 微信 OAuth2.0
-
-| 对比项 | GitHub OAuth2.0 | 微信 OAuth2.0 |
-|---|---|---|
-| 协议标准 | RFC 6749 | RFC 6749，略有平台定制 |
-| 授权端点 | `https://github.com/login/oauth/authorize` | `https://open.weixin.qq.com/connect/oauth2/authorize` |
-| Token 端点 | `https://github.com/login/oauth/access_token` | `https://api.weixin.qq.com/sns/oauth2/access_token` |
-| 注册门槛 | 个人账号即可注册 OAuth App | 通常需要企业资质与平台审核 |
-| scope 示例 | `read:user public_repo` | `snsapi_base` / `snsapi_userinfo` |
-| 资源 API | `https://api.github.com/user` | `https://api.weixin.qq.com/sns/userinfo` |
-
-核心结论：端点、参数和平台准入不同，但授权码模式的本质一致：授权 -> 获取 code -> 服务端换 token -> 使用 token 访问资源。
 
 ## 项目结构
 
@@ -173,7 +143,6 @@ GitHub -> 浏览器: callback?code=...&state=...
 │   └── server/
 │       ├── app.ts
 │       ├── config.ts
-│       ├── course-guide.ts
 │       ├── github.ts
 │       ├── main.ts
 │       ├── oauth.ts
@@ -182,7 +151,6 @@ GitHub -> 浏览器: callback?code=...&state=...
 │       └── types.ts
 ├── tests/
 │   ├── automation-route.test.ts
-│   ├── course-guide.test.ts
 │   ├── oauth.test.ts
 │   ├── readme-template.test.ts
 │   └── server-routes.test.ts
@@ -201,7 +169,6 @@ GitHub -> 浏览器: callback?code=...&state=...
 | GitHub API 读写封装 | `src/server/github.ts` |
 | OAuth URL、scope、state 工具 | `src/server/oauth.ts` |
 | README 模板生成 | `src/server/readme-template.ts` |
-| 安全验证和平台对比数据 | `src/server/course-guide.ts` |
 | React 19 页面 | `src/client/App.tsx` |
 | 页面视觉样式 | `src/client/styles.css` |
 
@@ -220,11 +187,11 @@ npm run build
 - state 错误返回 403
 - 未登录访问分析和部署返回 401
 - 一键自动流程不泄露 token
-- 课程安全验证与平台对比接口
+- README 模板不输出课程讲解内容
 
 ## 验收清单
 
-- 首页能显示 OAuth 实验台、自动化流程、安全边界说明。
+- 首页能显示个人主页生成器工作台和自动化流程。
 - 未配置 `.env` 时页面展示配置引导，登录按钮禁用。
 - 配置 GitHub OAuth App 后可以跳转到 GitHub 授权页。
 - GitHub 授权页 URL 包含 `client_id`、`redirect_uri`、`scope`、`state`。

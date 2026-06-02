@@ -1,30 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert } from "./components/ui/alert";
-import { Badge } from "./components/ui/badge";
 import { Button, ButtonLink } from "./components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui/tabs";
-import { api, type Analysis, type MeResponse, type OAuthFlowStep, type ReadmeOptions } from "./api";
+import { api, type Analysis, type MeResponse, type ReadmeOptions } from "./api";
 
 const defaultOptions: ReadmeOptions = {
   style: "developer-card",
   includeStats: true,
-  includeLanguages: true,
-  includeOAuthNote: false
-};
-
-const statusText: Record<OAuthFlowStep["status"], string> = {
-  pending: "未开始",
-  active: "进行中",
-  done: "已完成",
-  error: "异常"
-};
-
-const statusVariant: Record<OAuthFlowStep["status"], "secondary" | "default" | "success" | "danger"> = {
-  pending: "secondary",
-  active: "default",
-  done: "success",
-  error: "danger"
+  includeLanguages: true
 };
 
 type PipelineStep = {
@@ -37,9 +21,9 @@ function ConfigPanel({ configured }: { configured: boolean }) {
   return (
     <Alert variant={configured ? "success" : "warning"} className="notice">
       <div>
-        <strong>{configured ? "OAuth 凭据已配置" : "需要先配置 GitHub OAuth App"}</strong>
+        <strong>{configured ? "GitHub 凭据已配置" : "需要先配置 GitHub OAuth App"}</strong>
         <p>
-          GitHub OAuth App 的 Client Secret 不能由前端自动生成或保存。完成一次 `.env` 配置后，登录、分析、生成和部署流程均可自动完成。
+          完成一次 `.env` 配置后，登录、分析、生成和部署流程均可自动完成。
         </p>
       </div>
       {!configured && (
@@ -50,32 +34,6 @@ function ConfigPanel({ configured }: { configured: boolean }) {
         </ol>
       )}
     </Alert>
-  );
-}
-
-function FlowTimeline({ steps }: { steps: OAuthFlowStep[] }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardDescription>OAuth2.0</CardDescription>
-        <CardTitle>授权码流程追踪</CardTitle>
-        <CardDescription>对应 RFC 6749 Authorization Code Grant。</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="flow-list">
-          {steps.map((step, index) => (
-            <article className={`flow-item is-${step.status}`} key={step.id}>
-              <span>{index + 1}</span>
-              <div>
-                <h3>{step.title.replace(/^\d+\.\s*/, "")}</h3>
-                <p>{step.description}</p>
-              </div>
-              <Badge variant={statusVariant[step.status]}>{statusText[step.status]}</Badge>
-            </article>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -197,7 +155,6 @@ function ProfilePreview({
 
 export function App() {
   const [me, setMe] = useState<MeResponse | null>(null);
-  const [flow, setFlow] = useState<OAuthFlowStep[]>([]);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [options, setOptions] = useState<ReadmeOptions>(defaultOptions);
   const [markdown, setMarkdown] = useState("");
@@ -210,10 +167,10 @@ export function App() {
   const authenticated = Boolean(me?.authenticated && me.user);
 
   useEffect(() => {
-    Promise.all([api.me(), api.flow()])
-      .then(([meResponse, flowResponse]) => {
+    api
+      .me()
+      .then((meResponse) => {
         setMe(meResponse);
-        setFlow(flowResponse.steps);
         if (!meResponse.configured) {
           setPipelineState("blocked");
         }
@@ -271,7 +228,7 @@ export function App() {
     },
     {
       title: "分析",
-      description: "读取仓库、Star 与语言分布",
+      description: "读取仓库、Star、语言分布",
       state: analysis ? "done" : pipelineState === "previewing" || pipelineState === "deploying" ? "running" : "idle"
     },
     {
@@ -316,10 +273,9 @@ export function App() {
       <header className="topbar">
         <div>
           <strong>GitHub Profile Generator</strong>
-          <span>OAuth2.0 powered README deployment</span>
+          <span>Profile README deployment</span>
         </div>
         <nav>
-          <a href="#flow">流程</a>
           <a href="#workspace">生成</a>
         </nav>
       </header>
@@ -327,7 +283,7 @@ export function App() {
       <section className="hero-panel">
         <Card className="hero-copy">
           <CardHeader>
-            <CardDescription>OAuth2.0 授权与主页生成</CardDescription>
+            <CardDescription>GitHub 主页生成</CardDescription>
             <CardTitle as="h1">{title}</CardTitle>
             <CardDescription>
               连接 GitHub 后，自动读取公开仓库数据，生成个人主页 README，并部署到你的 GitHub 个人主页仓库。
@@ -359,7 +315,7 @@ export function App() {
 
       <ConfigPanel configured={Boolean(me?.configured)} />
 
-      <Card id="flow">
+      <Card>
         <CardHeader>
           <CardDescription>Automation</CardDescription>
           <CardTitle>自动流程</CardTitle>
@@ -369,8 +325,6 @@ export function App() {
           <Pipeline steps={pipelineSteps} />
         </CardContent>
       </Card>
-
-      <FlowTimeline steps={flow} />
 
       {message && (
         <Alert>

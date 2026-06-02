@@ -24,7 +24,7 @@ describe("generateReadme", () => {
         includeStats: true,
         includeLanguages: true,
         includeOAuthNote: true
-      }
+      } as never
     });
 
     expect(markdown).toContain("# The Octocat");
@@ -32,6 +32,7 @@ describe("generateReadme", () => {
     expect(markdown).toContain("仓库总数：**2**");
     expect(markdown).toContain("累计 Star：**42**");
     expect(markdown).toContain("TypeScript");
-    expect(markdown).toContain("OAuth2.0 授权码模式");
+    expect(markdown).not.toContain("OAuth2.0 授权码模式");
+    expect(markdown).not.toContain("OAuth 实验说明");
   });
 });
